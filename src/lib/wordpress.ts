@@ -183,11 +183,18 @@ export async function getPosts(params: {
   orderby?: 'date' | 'id' | 'include' | 'title' | 'slug';
   order?: 'asc' | 'desc';
   status?: 'publish' | 'future' | 'draft' | 'pending' | 'private';
+  embed?: boolean;
 } = {}): Promise<WordPressPost[]> {
   const searchParams = new URLSearchParams();
   
   Object.entries(params).forEach(([key, value]) => {
     if (value !== undefined) {
+      if (key === 'embed') {
+        if (value) {
+          searchParams.append('_embed', 'true');
+        }
+        return;
+      }
       if (Array.isArray(value)) {
         searchParams.append(key, value.join(','));
       } else {
@@ -225,6 +232,7 @@ export async function getPages(params: {
   page?: number;
   search?: string;
   parent?: number;
+  slug?: string | string[];
   orderby?: 'date' | 'id' | 'include' | 'title' | 'slug' | 'menu_order';
   order?: 'asc' | 'desc';
   status?: 'publish' | 'future' | 'draft' | 'pending' | 'private';
@@ -233,7 +241,11 @@ export async function getPages(params: {
   
   Object.entries(params).forEach(([key, value]) => {
     if (value !== undefined) {
-      searchParams.append(key, value.toString());
+      if (Array.isArray(value)) {
+        searchParams.append(key, value.join(','));
+      } else {
+        searchParams.append(key, value.toString());
+      }
     }
   });
 
@@ -296,6 +308,7 @@ export async function getCategories(params: {
   per_page?: number;
   page?: number;
   search?: string;
+  slug?: string | string[];
   exclude?: number[];
   include?: number[];
   orderby?: 'id' | 'include' | 'name' | 'slug' | 'term_group' | 'description' | 'count';
@@ -326,6 +339,7 @@ export async function getTags(params: {
   per_page?: number;
   page?: number;
   search?: string;
+  slug?: string | string[];
   exclude?: number[];
   include?: number[];
   orderby?: 'id' | 'include' | 'name' | 'slug' | 'term_group' | 'description' | 'count';

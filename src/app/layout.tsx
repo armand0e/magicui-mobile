@@ -1,17 +1,60 @@
 import { TailwindIndicator } from "@/components/tailwind-indicator";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { siteConfig } from "@/lib/config";
 import { fontSans } from "@/lib/fonts";
-import { cn, constructMetadata } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { fetchSiteConfig, getFallbackSiteConfig } from "@/lib/content/fetcher";
 import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 
-export const metadata: Metadata = constructMetadata({
-  title: `${siteConfig.name} | ${siteConfig.description}`,
-});
+export async function generateMetadata(): Promise<Metadata> {
+  try {
+    const siteConfig = await fetchSiteConfig();
+    
+    return {
+      title: {
+        template: `%s | ${siteConfig.name}`,
+        default: siteConfig.name,
+      },
+      description: siteConfig.description,
+      keywords: siteConfig.defaultMeta.keywords,
+      openGraph: {
+        title: siteConfig.name,
+        description: siteConfig.description,
+        url: siteConfig.url,
+        siteName: siteConfig.name,
+        type: "website",
+        locale: "en_US",
+      },
+      icons: "/favicon.ico",
+      metadataBase: new URL(siteConfig.url),
+    };
+  } catch (error) {
+    console.error("Error fetching site config for metadata:", error);
+    const fallbackConfig = getFallbackSiteConfig();
+    
+    return {
+      title: {
+        template: `%s | ${fallbackConfig.name}`,
+        default: fallbackConfig.name,
+      },
+      description: fallbackConfig.description,
+      keywords: fallbackConfig.defaultMeta.keywords,
+      openGraph: {
+        title: fallbackConfig.name,
+        description: fallbackConfig.description,
+        url: fallbackConfig.url,
+        siteName: fallbackConfig.name,
+        type: "website",
+        locale: "en_US",
+      },
+      icons: "/favicon.ico",
+      metadataBase: new URL(fallbackConfig.url),
+    };
+  }
+}
 
 export const viewport: Viewport = {
   colorScheme: "light",

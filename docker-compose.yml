@@ -1,0 +1,28 @@
+version: "3.9"
+
+networks:
+  dokploy-network:
+    external: true
+
+services:
+  mobile-template:
+    build:
+      context: ../..
+      dockerfile: templates/mobile/Dockerfile
+    environment:
+      # Configure these in Dokploy UI (Environment tab)
+      NEXT_PUBLIC_WORDPRESS_URL: ${NEXT_PUBLIC_WORDPRESS_URL}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
+      WORDPRESS_WEBHOOK_SECRET: ${WORDPRESS_WEBHOOK_SECRET}
+    # No ports mapping; Dokploy will route domain to internal port 3000
+    # ports:
+    #   - "3000:3000"  # Not recommended when using Dokploy domains
+    networks:
+      - dokploy-network
+    # Optional: Use Traefik labels if you prefer to manage domain routing via labels instead of Dokploy UI
+    # labels:
+    #   - "traefik.enable=true"
+    #   - "traefik.http.routers.mobile.rule=Host(`mobile.example.com`)"
+    #   - "traefik.http.routers.mobile.entrypoints=websecure"
+    #   - "traefik.http.routers.mobile.tls.certresolver=letsencrypt"
+    #   - "traefik.http.services.mobile.loadbalancer.server.port=3000"

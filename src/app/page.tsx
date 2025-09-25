@@ -1,34 +1,39 @@
-import { Benefits } from "@/components/sections/benefits";
-import { BentoGrid } from "@/components/sections/bento";
-import { CTA } from "@/components/sections/cta";
-import { FAQ } from "@/components/sections/faq";
-import { FeatureHighlight } from "@/components/sections/feature-highlight";
-import { FeatureScroll } from "@/components/sections/feature-scroll";
-import { Features } from "@/components/sections/features";
-import { Footer } from "@/components/sections/footer";
-import { Header } from "@/components/sections/header";
-import { Hero } from "@/components/sections/hero";
-import { Pricing } from "@/components/sections/pricing";
-import { Testimonials } from "@/components/sections/testimonials";
-import { getWordPressSiteConfig } from "@/lib/wp-config";
+import { Header } from "@/components/layout/Header";
+import { BlockRenderer } from "@/components/blocks/registry";
+import { normalizeBlocks } from "@/lib/content/normalize";
+import { fetchPageBySlug, getFallbackPageData } from "@/lib/content/fetcher";
+import { notFound } from "next/navigation";
 
 export default async function Home() {
-  const siteConfig = await getWordPressSiteConfig();
+  try {
+    // Fetch the home page from WordPress
+    const pageData = await fetchPageBySlug("home");
+    
+    if (!pageData || pageData.status !== "published") {
+      notFound();
+    }
 
-  return (
-    <main className="relative">
-      <Header siteConfig={siteConfig} />
-      <Hero siteConfig={siteConfig} />
-      <FeatureScroll siteConfig={siteConfig} />
-      <FeatureHighlight siteConfig={siteConfig} />
-      <BentoGrid siteConfig={siteConfig} />
-      <Benefits siteConfig={siteConfig} />
-      <Features siteConfig={siteConfig} />
-      <Testimonials siteConfig={siteConfig} />
-      <Pricing siteConfig={siteConfig} />
-      <FAQ siteConfig={siteConfig} />
-      <CTA siteConfig={siteConfig} />
-      <Footer siteConfig={siteConfig} />
-    </main>
-  );
+    // Adapt blocks for rendering
+    const adaptedBlocks = normalizeBlocks(pageData.blocks);
+
+    return (
+      <main className="relative">
+        <Header />
+        <BlockRenderer blocks={adaptedBlocks} />
+      </main>
+    );
+  } catch (error) {
+    console.error("Error loading home page:", error);
+    
+    // Fallback to default content
+    const fallbackPage = getFallbackPageData("home");
+    const adaptedBlocks = normalizeBlocks(fallbackPage.blocks);
+
+    return (
+      <main className="relative">
+        <Header />
+        <BlockRenderer blocks={adaptedBlocks} />
+      </main>
+    );
+  }
 }
