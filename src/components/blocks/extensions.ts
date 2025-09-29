@@ -1,13 +1,18 @@
+import dynamic from 'next/dynamic'
 import type { BlockType } from '@next-wp/content-schema'
 import type { ComponentType } from 'react'
 import type { BlockComponentProps } from './registry'
+import { externalRegistryConfig } from './registry.config'
 
-// External block registry
-// Developers can augment this map to register additional block types
-// (e.g., from shadcn/ui, magicui, aceternity, radix, tweakcn, etc.)
-// Example:
-// export const externalBlockMap: Partial<Record<BlockType, ComponentType<BlockComponentProps>>> = {
-//   'custom-block': dynamic(() => import('./CustomBlock'), { ssr: true }) as any,
-// }
+// Build external block map from configuration. This lets developers
+// add blocks by editing registry.config.ts instead of core files.
+const map: Record<string, ComponentType<BlockComponentProps>> = {}
 
-export const externalBlockMap: Partial<Record<BlockType, ComponentType<BlockComponentProps>>> = {}
+for (const entry of externalRegistryConfig) {
+  // Default to ssr: true for consistent server rendering
+  const ssr = entry.ssr ?? true
+  // Use dynamic import for better code splitting
+  map[entry.type] = dynamic(() => import(/* @vite-ignore */ entry.module), { ssr }) as any
+}
+
+export const externalBlockMap: Partial<Record<BlockType, ComponentType<BlockComponentProps>>> = map
