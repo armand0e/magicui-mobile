@@ -33,5 +33,10 @@ COPY --from=builder /app/templates/mobile/postcss.config.mjs ./postcss.config.mj
 COPY --from=builder /app/templates/mobile/node_modules ./node_modules
 
 EXPOSE 3000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+  CMD node -e "require('http').get('http://localhost:3000/api/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1) })"
+
 # Bind to 0.0.0.0 to avoid Bad Gateway behind reverse proxies
 CMD ["npm", "run", "start", "--", "-p", "3000", "-H", "0.0.0.0"]
