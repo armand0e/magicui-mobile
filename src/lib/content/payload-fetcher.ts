@@ -6,7 +6,7 @@
 import type { PageData, SiteConfig, APIResponse } from '@next-wp/content-schema';
 import { validatePageData, validateSiteConfig } from '@next-wp/content-schema';
 
-const PAYLOAD_API_URL = process.env.NEXT_PUBLIC_CMS_URL || 'http://localhost:3001';
+const PAYLOAD_API_URL = process.env.NEXT_PUBLIC_CMS_URL || process.env.NEXT_PUBLIC_PAYLOAD_URL || 'http://localhost:3001';
 const API_BASE = `${PAYLOAD_API_URL}/wp-json/next-wp/v1`;
 
 /**
@@ -161,4 +161,60 @@ export async function getStaticPaths(template?: 'mobile' | 'saas' | 'startup') {
     console.error('Error fetching static paths from Payload:', error);
     return [];
   }
+}
+
+/**
+ * Fallback data for when Payload is unavailable
+ */
+export function getFallbackPageData(slug: string): PageData {
+  return {
+    id: 'fallback',
+    slug,
+    meta: {
+      title: 'Page Not Found',
+      description: 'The requested page could not be found.',
+      keywords: [],
+    },
+    blocks: [
+      {
+        id: 'fallback-hero',
+        type: 'hero',
+        enabled: true,
+        data: {
+          title: 'Page Not Found',
+          description: 'The page you are looking for could not be found. Please check the URL or try again later.',
+          primaryCta: {
+            label: 'Go Home',
+            href: '/',
+            target: '_self',
+          },
+          showcaseImages: [],
+          downloadBadges: {},
+        },
+      },
+    ],
+    template: 'mobile',
+    status: 'published',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+/**
+ * Fallback site config
+ */
+export function getFallbackSiteConfig(): SiteConfig {
+  return {
+    name: 'Next.js Site',
+    description: 'A Next.js site powered by Payload CMS',
+    url: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
+    defaultMeta: {
+      keywords: ['nextjs', 'payload', 'cms'],
+    },
+    theme: {
+      primaryColor: '#3b82f6',
+      secondaryColor: '#64748b',
+      fontFamily: 'Inter, sans-serif',
+    },
+  };
 }

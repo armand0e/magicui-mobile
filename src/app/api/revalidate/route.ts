@@ -1,16 +1,18 @@
-import { revalidatePath, revalidateTag } from "next/cache";
-import { NextRequest, NextResponse } from "next/server";
-import crypto from "crypto";
+import { revalidatePath, revalidateTag } from 'next/cache';
+import { NextRequest, NextResponse } from 'next/server';
+import crypto from 'crypto';
+
+const WEBHOOK_SECRET = process.env.PAYLOAD_WEBHOOK_SECRET;
 
 export async function POST(request: NextRequest) {
   try {
     // Verify webhook signature
     const body = await request.text();
     const signature = request.headers.get("x-next-wp-signature");
-    const webhookSecret = process.env.WORDPRESS_WEBHOOK_SECRET;
+    const webhookSecret = process.env.PAYLOAD_WEBHOOK_SECRET;
 
     if (!webhookSecret) {
-      console.error("WORDPRESS_WEBHOOK_SECRET not configured");
+      console.error("PAYLOAD_WEBHOOK_SECRET not configured");
       return NextResponse.json(
         { error: "Webhook secret not configured" },
         { status: 500 }
@@ -105,7 +107,7 @@ export async function POST(request: NextRequest) {
 // Handle GET requests for webhook verification
 export async function GET() {
   return NextResponse.json({
-    message: "Next.js WP Revalidation Webhook",
+    message: "Next.js Payload CMS Revalidation Webhook",
     status: "active",
     timestamp: new Date().toISOString(),
   });
